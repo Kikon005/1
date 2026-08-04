@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مشغل القنوات المباشرة</title>
+  <title>منظومة القنوات المباشرة</title>
   <style>
     :root {
       --bg-color: #121212;
       --card-bg: #1e1e1e;
       --accent-color: #00adb5;
       --text-color: #eeeeee;
-      --text-dim: #b3b3b3;
     }
     body {
       margin: 0;
@@ -32,6 +31,7 @@
       background: #000;
       border-radius: 8px;
       overflow: hidden;
+      position: relative;
     }
     iframe {
       width: 100%;
@@ -85,13 +85,22 @@
       background: var(--accent-color);
       color: #fff;
     }
+    .open-btn {
+      padding: 10px 15px;
+      background-color: var(--accent-color);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
   <div class="player-container">
-    <iframe id="mainPlayer" src="" allowfullscreen></iframe>
+    <iframe id="mainPlayer" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
   </div>
 
   <div class="controls-panel">
@@ -99,6 +108,7 @@
     <select id="categorySelect" class="category-select">
       <option value="ALL">جميع الباقات</option>
     </select>
+    <button id="openExternal" class="open-btn" style="display:none;">فتح في نافذة مستقلة ↗</button>
   </div>
 
   <div id="channelsGrid" class="channels-grid"></div>
@@ -1007,7 +1017,6 @@
     { id: 520, name: "18+ (Player-21)" }
   ];
 
-  // دالة تحديد الباقة من اسم القناة
   function getCategory(name) {
     const upper = name.toUpperCase();
     if (upper.includes("BEIN")) return "beIN";
@@ -1028,15 +1037,16 @@
     return "أخرى";
   }
 
-  // ربط الباقات بقائمة الاختيار
   channelsData.forEach(ch => { ch.category = getCategory(ch.name); });
 
   const mainPlayer = document.getElementById("mainPlayer");
   const channelsGrid = document.getElementById("channelsGrid");
   const searchInput = document.getElementById("searchInput");
   const categorySelect = document.getElementById("categorySelect");
+  const openExternalBtn = document.getElementById("openExternal");
 
-  // إضافة الباقات المتوفرة إلى القائمة المنسدلة
+  let currentStreamUrl = "";
+
   const categories = [...new Set(channelsData.map(c => c.category))];
   categories.sort().forEach(cat => {
     const option = document.createElement("option");
@@ -1045,14 +1055,21 @@
     categorySelect.appendChild(option);
   });
 
-  // تشغيل قناة معينة
   function playChannel(id, element) {
-    mainPlayer.src = `https://elixx.xyz/tarjeta.php?id=${id}`;
+    currentStreamUrl = `https://elixx.xyz/tarjeta.php?id=${id}`;
+    mainPlayer.src = currentStreamUrl;
+    openExternalBtn.style.display = "inline-block";
+
     document.querySelectorAll(".channel-card").forEach(el => el.classList.remove("active"));
     if (element) element.classList.add("active");
   }
 
-  // تصفية وتحديث عرض القنوات
+  openExternalBtn.onclick = () => {
+    if (currentStreamUrl) {
+      window.open(currentStreamUrl, '_blank');
+    }
+  };
+
   function renderChannels() {
     const query = searchInput.value.trim().toLowerCase();
     const selectedCategory = categorySelect.value;
@@ -1074,7 +1091,6 @@
     });
   }
 
-  // البحث السريع: تحويل التصفية تلقائيًا إلى "جميع الباقات" عند الكتابة
   searchInput.addEventListener("input", () => {
     if (searchInput.value.trim() !== "") {
       categorySelect.value = "ALL";
@@ -1083,8 +1099,6 @@
   });
 
   categorySelect.addEventListener("change", renderChannels);
-
-  // العرض الأولي
   renderChannels();
 </script>
 
